@@ -36,7 +36,7 @@ def _has_fire(world):
 
 def _finished(world, settings):
     return not _has_fire(world) and all(
-        not a["return_required"] or (world.aircraft[a["id"]]["row"], world.aircraft[a["id"]]["col"]) == settings.airfield
+        (world.aircraft[a["id"]]["row"], world.aircraft[a["id"]]["col"]) == settings.airfield
         for a in fleet(settings))
 
 
@@ -46,7 +46,10 @@ def run_rolling(world, georef, settings, engine, output, make_plots=True):
     output.mkdir(parents=True, exist_ok=True)
     history = [dict(step=world.step, **fire_stats(world.grid))]
     states = [world.grid.copy()]
-    routes = {name: [dict(step=world.step, **p)] for name, p in world.aircraft.items()}
+    routes = {name: [dict(step=world.step, **p,
+                         fuel_remaining_minutes=settings.fuel_endurance_minutes
+                             - p["airborne_steps"] * settings.step_minutes)]
+              for name, p in world.aircraft.items()}
     executed_actions, windows = [], []
     distance, burn_steps, index = 0.0, 0, 0
     status = "LIMIT_REACHED"
@@ -71,7 +74,8 @@ def run_rolling(world, georef, settings, engine, output, make_plots=True):
             # native run, and no premature stop with tankers left in the field.
             arrival = np.full(world.grid.shape, np.inf)
         save_arrival(arrival, directory / "forecast_arrival.tif", georef)
-        scenario = prepare_scenario(world, georef, cfg, arrival, commit)
+        scenario = prepare_scenario(world, georef, cfg, arrival, commit,
+                                    recovery_only=not _has_fire(world))
         record = {"index": index, "start_step": start, "horizon_steps": W, "commit_steps": commit,
                   "backend": engine.name, "wind": asdict(wind), "drop_heading_deg": cfg.drop_heading_deg,
                   "initial_aircraft": scenario.initial_aircraft, "before": fire_stats(world.grid),
@@ -109,7 +113,7 @@ def run_rolling(world, georef, settings, engine, output, make_plots=True):
         # Only the executed prefix affects reality. The rest is discarded.
         before_world = world
         world = World(replay["states"][commit].copy(), replay["delivered_history"][commit].copy(),
-                      {name: {k: route[commit][k] for k in ("row", "col", "water_l")}
+                      {name: {k: route[commit][k] for k in ("row", "col", "water_l", "airborne_steps")}
                        for name, route in result["routes"].items()}, start + commit)
         if _has_fire(before_world) and hasattr(engine, "advance"):
             engine.advance(before_world, world, georef, cfg, arrival, commit)
@@ -136,6 +140,7 @@ def run_rolling(world, georef, settings, engine, output, make_plots=True):
     write_fire_layers(world, output / "final", georef)
     np.savez_compressed(output / "execution.npz", fire_states=np.stack(states), delivered_l=world.delivered_l)
     final = {"status": status, "backend": engine.name, "validated": all(w.get("solver_status") in ("OPTIMAL", "FEASIBLE") for w in windows),
+             "fuel_endurance_minutes": settings.fuel_endurance_minutes,
              "steps_executed": world.step, "minutes_executed": world.step * settings.step_minutes,
              "fire_extinguished": not _has_fire(world), "final_stats": fire_stats(world.grid),
              "burn_cell_steps": burn_steps, "burn_cell_minutes": burn_steps * settings.step_minutes,

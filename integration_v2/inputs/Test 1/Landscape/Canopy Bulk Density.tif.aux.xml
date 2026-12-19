@@ -1,0 +1,10 @@
+<PAMDataset>
+  <PAMRasterBand band="1">
+    <Description>Canopy Bulk Density</Description>
+    <UnitType>kg/m^3</UnitType>
+    <Metadata>
+      <MDI key="RepresentationType">THEMATIC</MDI>
+      <MDI key="UnitOfMeasure">kg/m^3</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>

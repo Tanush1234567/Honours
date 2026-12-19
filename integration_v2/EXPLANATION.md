@@ -151,10 +151,27 @@ forecast to be burning by completion cannot be used. If a service site actually
 becomes burning, the next window fails with a relocation diagnostic; automatic
 infrastructure relocation is outside the model.
 
-Tankers must be able to return to the airfield by the end of the proposed
-horizon; scooper return remains configurable. After the last fire is suppressed,
-the loop continues long enough to execute required returns, subject to the
-simulation limit.
+Neither aircraft type must return at the end of an active planning horizon.
+Both instead have a configurable fuel endurance, default 30 simulation minutes
+away from the airfield. `airborne_steps` counts intervals since the most recent
+airfield visit and is carried through each committed prefix. Flight, waiting,
+dropping and scooping away from the airfield all consume this time budget.
+Reaching the airfield resets the fuel clock immediately; this is a simple
+endurance model, without a separate landing or fuel-service duration.
+
+Every planned state must retain enough fuel for a direct Manhattan return at
+the aircraft's speed, even if that return lies beyond the current horizon.
+Returning cannot be deferred indefinitely by repeated replanning. The final
+flight back also consumes endurance before the clock resets. If endurance is
+not a whole number of simulation intervals, the usable count is rounded down.
+Changing W or K does not reset or extend the budget. The inherited static
+`return_scoopers` field no longer controls the dynamic return policy.
+
+Fuel and suppression water are separate. Tankers refill water at the airfield
+(two intervals by default); scoopers refill at configured water cells (one
+interval). Scooping does not reset fuel. An airfield fuel reset does not refill
+water automatically. Once the last fire is suppressed, the loop recovers both
+aircraft types promptly to the airfield, subject to the simulation limit.
 
 Services cannot straddle the committed boundary. Otherwise a refill or drop
 could be partly executed and then lost when the next model was constructed.
@@ -173,7 +190,7 @@ introduced independent third objective.
 ## What happens when a plan is executed
 
 `replay.py` independently checks route continuity, speed, occupancy, starting
-state, service location/duration, water balance, drop eligibility, cumulative
+state, fuel use/reset/return reserve, service location/duration, water balance, drop eligibility, cumulative
 suppression, the predicted fire trajectory and both objectives. A plan is
 accepted only if this replay agrees with the MILP.
 

@@ -1,5 +1,15 @@
 # Validation performed
 
+## Fuel-policy update (10 November 2026)
+
+The current dynamic model replaces per-horizon returns with carried fuel
+endurance for both aircraft types. All **43 current dynamic tests passed**,
+including the 30-minute deadline, reserve for returning beyond the horizon,
+water/fuel independence, and recovery after extinction. A real native/Gurobi
+growing-fire run also verified tanker water refill and subsequent drops.
+See [FUEL_POLICY.md](FUEL_POLICY.md) for settings, assumptions and the run record.
+The sections below record the earlier implementation validation.
+
 Validation was performed during implementation on 24 October 2026 (Singapore
 client date). The isolated environment is `integration_v2/.venv`, with Python
 3.14, Gurobi 13, rasterio, GeoPandas, Shapely, SciPy, Matplotlib and Pillow.
@@ -107,4 +117,5 @@ The integration is implemented and its native/demo execution paths were tested.
 A real landscape with populated fuel data is still required to run the user's
 original geographical scenario. Missing research fuel was not replaced with
 invented fuel values. Synthetic fuel exists only in the explicitly requested
-`--native-demo` landscape within that run's output folder.
+`--native-demo` landscape within that run's output folder and the separately
+requested `inputs/growing_fire` demonstration dataset.

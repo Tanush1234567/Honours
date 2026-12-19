@@ -30,7 +30,7 @@ def plot_window(scenario, replay, result, commit, path, start, backend):
 
 
 def plot_summary(result, output):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4), constrained_layout=True)
     history = result["fire_history"]
     for key in ("burning", "extinguished"):
         axes[0].plot([h["step"] for h in history], [h[key] for h in history], label=key)
@@ -43,6 +43,16 @@ def plot_summary(result, output):
     axes[1].set_ylabel("Carried water (L)")
     if result["routes"]:
         axes[1].legend()
+    for name, route in result["routes"].items():
+        if any("fuel_remaining_minutes" in p for p in route):
+            axes[2].step([p["step"] for p in route],
+                         [p.get("fuel_remaining_minutes", result.get("fuel_endurance_minutes", 30))
+                          for p in route], where="post", label=name)
+    axes[2].set_xlabel("Executed step")
+    axes[2].set_ylabel("Remaining fuel endurance (minutes)")
+    axes[2].set_ylim(bottom=0)
+    if result["routes"]:
+        axes[2].legend()
     fig.suptitle(f"{result['backend']} | {result['status']}", fontsize=10)
     fig.savefig(output / "summary.png", dpi=140)
     plt.close(fig)

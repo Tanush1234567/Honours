@@ -45,6 +45,7 @@ this small landscape. The input files are already generated. To recreate them:
 | Drop volume | 5,000 L per drop, as in the existing model |
 | Airfield | Row 11, column 0; both aircraft start here |
 | Scooper refill location | Row 11, column 11 |
+| Fuel endurance | Both types: 30 simulation minutes away from the airfield, including time needed to return |
 | Wind | Constant 10 km/h from 225 degrees (southwest), blowing northeast |
 | Drop heading | 45 degrees, clockwise from north |
 | Plan / execute | Plan six one-minute intervals, execute two, update and repeat |
@@ -58,6 +59,15 @@ water polygon. All terrain, fuel, ignition and weather values are synthetic.
 This is a coupling and behaviour demonstration, not a calibrated wildfire case.
 Suppression remains the existing permanent cell-threshold/barrier model.
 
+Neither aircraft is forced home at the end of an active planning horizon.
+The fuel clock persists across windows and resets on airfield arrival only.
+For now refuelling is instantaneous; suppression-water refills retain their
+existing durations. Scooping water does not refuel the scooper. After fire
+extinction both aircraft return to base, subject to the simulation limit.
+Use `--fuel-endurance-minutes 30` to change the endurance. Ten two-minute
+execution prefixes are 20 minutes; the fuel default is 30 actual simulation
+minutes, independent of the number of planning windows.
+
 ## Outputs and what to watch
 
 Each command gets a new timestamped directory under
@@ -68,7 +78,7 @@ development outputs. Checks and failed attempts also create directories.
   and grey unburned cells. It does not show aircraft icons.
 - `window_NNN/window.png`: starting state, executed state with aircraft routes,
   and the rest of that window's proposed forecast.
-- `summary.png`: burning/extinguished counts and each aircraft's carried water.
+- `summary.png`: burning/extinguished counts, carried water and fuel endurance.
 - `result.json`: actual executed drops/refills, routes and fire history.
 - `window_NNN/executed/fireline.gpkg`: updated continuous active boundary for GIS.
 
@@ -78,9 +88,9 @@ to persist through multiple windows, not necessarily end in complete extinction.
 `LIMIT_REACHED` (exit code 3) means the configured duration ended with fire or
 required aircraft recovery remaining; it is not a native engine failure.
 
-## Validation performed
+## Original validation (before the fuel-policy change)
 
-An actual installed-DLL/Gurobi run completed in:
+The earlier installed-DLL/Gurobi run, using the old horizon-return rule, completed in:
 
 `integration_v2/outputs/growing_fire/20261109T144102Z_c0f8db/`
 
@@ -101,6 +111,10 @@ This establishes visible native propagation alongside suppression and refill
 activity for this installation and configuration. Solver time limits can lead
 to different feasible choices on another run; these are reference observations,
 not hard-coded trajectories.
+
+The current fuel policy removes that old return rule, so the run above is a
+historical reference. See [fuel-policy validation](../../FUEL_POLICY.md) for
+the current checks and behaviour.
 
 Two other folders created during validation are
 `20261109T144033Z_d2bcc9` (input check) and

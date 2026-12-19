@@ -21,6 +21,7 @@ class BuiltModel:
     row: object
     col: object
     load: object
+    airborne: object
     drop: dict
     refill: dict
     refill_amount: dict
@@ -47,6 +48,8 @@ def build_model(scenario):
     col = mdl.addVars(A, T, vtype=GRB.INTEGER, lb=0, ub=nc - 1, name="col")
     load = {(a, t): mdl.addVar(vtype=GRB.INTEGER, lb=0, ub=ac[a]["capacity_l"],
                               name=f"load_{a}_{t}") for a in A for t in T}
+    airborne = mdl.addVars(A, T, vtype=GRB.INTEGER, lb=0, ub=cfg.fuel_endurance_steps,
+                          name="airborne_steps")
     drop = {(a, j, t): mdl.addVar(vtype=GRB.BINARY, name=f"drop_{a}_{j}_{t}")
             for a in A for j in J for t in range(max(0, W - cfg.drop_steps + 1))}
     refill, refill_amount = {}, {}
@@ -77,9 +80,7 @@ def build_model(scenario):
         mdl.addConstr(row[a, 0] == initial["row"], name=f"start_row_{a}")
         mdl.addConstr(col[a, 0] == initial["col"], name=f"start_col_{a}")
         mdl.addConstr(load[a, 0] == initial["water_l"], name=f"start_load_{a}")
-        if ac[a]["return_required"]:
-            mdl.addConstr(row[a, W] == cfg.airfield[0], name=f"return_row_{a}")
-            mdl.addConstr(col[a, W] == cfg.airfield[1], name=f"return_col_{a}")
+        mdl.addConstr(airborne[a, 0] == initial["airborne_steps"], name=f"initial_fuel_{a}")
         for t in range(W):
             dr = mdl.addVar(lb=-(nr - 1), ub=nr - 1, name=f"dr_{a}_{t}")
             dc = mdl.addVar(lb=-(nc - 1), ub=nc - 1, name=f"dc_{a}_{t}")
@@ -98,8 +99,39 @@ def build_model(scenario):
     # This is not continuous-path collision avoidance (see MODEL.md).
     depot = mdl.addVars(A, T, vtype=GRB.BINARY, name="at_depot")
     for a in A:
+        initial = s.initial_aircraft[ac[a]["id"]]
+        home_m = (abs(initial["row"] - cfg.airfield[0]) * s.georef["cell_size_y"]
+                  + abs(initial["col"] - cfg.airfield[1]) * s.georef["cell_size_x"])
+        recovery_steps = math.ceil(home_m / (ac[a]["speed_m_min"] * cfg.step_minutes) - 1e-9)
         for t in T:
             at_cell(depot[a, t], a, t, cfg.airfield)
+            # Exact depot location test: fuel cannot reset anywhere else.
+            hr = mdl.addVar(lb=-(nr - 1), ub=nr - 1, name=f"home_dr_{a}_{t}")
+            hc = mdl.addVar(lb=-(nc - 1), ub=nc - 1, name=f"home_dc_{a}_{t}")
+            ar = mdl.addVar(lb=0, ub=nr - 1, name=f"home_abs_r_{a}_{t}")
+            az = mdl.addVar(lb=0, ub=nc - 1, name=f"home_abs_c_{a}_{t}")
+            mdl.addConstr(hr == row[a, t] - cfg.airfield[0])
+            mdl.addConstr(hc == col[a, t] - cfg.airfield[1])
+            mdl.addGenConstrAbs(ar, hr)
+            mdl.addGenConstrAbs(az, hc)
+            mdl.addGenConstrIndicator(depot[a, t], 0, ar + az >= 1)
+            mdl.addGenConstrIndicator(depot[a, t], 1, airborne[a, t] == 0)
+            # Retain enough fuel to get home beyond the forecast window too.
+            distance_home = ar * s.georef["cell_size_y"] + az * s.georef["cell_size_x"]
+            mdl.addConstr(distance_home <= ac[a]["speed_m_min"] * cfg.step_minutes
+                          * (cfg.fuel_endurance_steps - airborne[a, t]),
+                          name=f"fuel_return_reserve_{a}_{t}")
+            if t:
+                mdl.addGenConstrIndicator(depot[a, t], 0,
+                                          airborne[a, t] == airborne[a, t - 1] + 1)
+                mdl.addConstr(airborne[a, t - 1] + 1 <= cfg.fuel_endurance_steps,
+                              name=f"fuel_before_landing_{a}_{t}")
+            if t >= s.site_arrival_steps[cfg.airfield]:
+                depot[a, t].UB = 0
+            # Recover promptly after extinction, with no terminal return rule
+            # during active suppression. This also prevents postponed recovery.
+            if s.recovery_only and t >= recovery_steps:
+                mdl.addConstr(depot[a, t] == 1, name=f"recover_{a}_{t}")
     for a in A:
         for b in range(a + 1, len(ac)):
             for t in T:
@@ -178,14 +210,13 @@ def build_model(scenario):
     distance = gp.quicksum(distance_terms)
     mdl.setObjective(burn, GRB.MINIMIZE)
     mdl.update()
-    # A no-service start carries the real load and returns directly to the
-    # depot where required. The solver completes/checks auxiliary variables.
+    # A no-service start heads home, retaining the real water and fuel state.
     for a in A:
         initial = s.initial_aircraft[ac[a]["id"]]
         remaining = abs(initial["row"] - cfg.airfield[0]) * s.georef["cell_size_y"] + abs(initial["col"] - cfg.airfield[1]) * s.georef["cell_size_x"]
         can_return_one_step = remaining <= ac[a]["speed_m_min"] * cfg.step_minutes
         for t in T:
-            if t == 0 or not ac[a]["return_required"] or not can_return_one_step:
+            if t == 0 or not can_return_one_step:
                 row[a, t].Start, col[a, t].Start = initial["row"], initial["col"]
             else:
                 row[a, t].Start, col[a, t].Start = cfg.airfield
@@ -196,7 +227,7 @@ def build_model(scenario):
         var.Start = 0
     for (j, t), var in cum.items():
         var.Start = int(s.initial_delivered_l[s.burning[j]])
-    return BuiltModel(mdl, s, ac, row, col, load, drop, refill, refill_amount,
+    return BuiltModel(mdl, s, ac, row, col, load, airborne, drop, refill, refill_amount,
                       ext, cum, burn, distance, time.perf_counter() - started)
 
 
@@ -217,7 +248,10 @@ def _extract(built):
     b, s = built, built.scenario
     W, cfg = s.settings.horizon_steps, s.settings
     routes = {ac["id"]: [{"step": t, "row": round(b.row[a, t].X),
-                           "col": round(b.col[a, t].X), "water_l": round(b.load[a, t].X)}
+                           "col": round(b.col[a, t].X), "water_l": round(b.load[a, t].X),
+                           "airborne_steps": round(b.airborne[a, t].X),
+                           "fuel_remaining_minutes": cfg.fuel_endurance_minutes
+                               - round(b.airborne[a, t].X) * cfg.step_minutes}
                           for t in range(W + 1)] for a, ac in enumerate(b.aircraft)}
     actions = []
     for (a, j, t), var in b.drop.items():

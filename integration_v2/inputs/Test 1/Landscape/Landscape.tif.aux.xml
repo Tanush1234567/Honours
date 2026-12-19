@@ -1,0 +1,217 @@
+<PAMDataset>
+  <Metadata>
+    <MDI key="Creator">USGS EROS Landfire Product Service</MDI>
+    <MDI key="DataType">Thematic</MDI>
+  </Metadata>
+  <Metadata domain="Esri">
+    <MDI key="PyramidResamplingType">NEAREST</MDI>
+  </Metadata>
+  <PAMRasterBand band="1">
+    <Description>LF2020_Elev_CONUS</Description>
+    <UnitOfMeasure>Meters</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>556</HistMin>
+        <HistMax>915</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>1|0|2|0|2|2|1|2|4|5|0|1|6|2|2|6|4|6|1|5|3|3|7|4|8|3|10|4|6|7|4|8|4|8|9|9|11|4|6|15|6|16|7|9|11|8|19|13|9|22|9|34|13|28|14|10|24|14|27|12|14|45|20|49|16|18|33|25|44|15|31|32|26|52|30|23|41|30|60|19|58|36|41|77|27|82|37|42|69|49|75|41|38|90|44|91|38|55|116|35|88|48|91|48|50|87|55|99|44|41|86|40|87|43|42|71|30|70|38|41|62|36|84|38|43|60|33|71|26|52|29|43|72|24|53|37|30|50|20|59|40|26|56|37|51|35|36|52|31|53|27|40|57|29|57|29|52|31|30|43|21|39|20|31|49|18|41|24|18|42|29|36|7|14|26|14|28|11|23|17|13|13|11|24|8|9|18|8|29|10|12|18|8|25|9|9|11|9|16|10|7|18|15|16|5|15|9|9|15|11|15|4|11|14|8|12|14|3|9|10|8|7|7|12|5|10|4|4|11|3|5|1|7|4|3|6|4|5|3|7|5|1|4|2|1|6|1|5|0|4|1|0|3|0|1|1</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2020_Elev_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">4055.888839061511,-2.208918705604761,-503.2141774891831,-0.1584535170183827,18.86559757001809,-235.6961325966836,-711.5289690512088,46.33986092176718</MDI>
+      <MDI key="STATISTICS_MAXIMUM">915</MDI>
+      <MDI key="STATISTICS_MEAN">724.42234848485</MDI>
+      <MDI key="STATISTICS_MEDIAN">716.494118</MDI>
+      <MDI key="STATISTICS_MINIMUM">556</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">63.685860589785</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="2">
+    <Description>LF2020_SlpD_CONUS</Description>
+    <UnitOfMeasure>Degrees</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>1</HistMin>
+        <HistMax>40</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>9|0|0|0|0|0|18|0|0|0|0|0|0|45|0|0|0|0|0|48|0|0|0|0|0|0|73|0|0|0|0|0|157|0|0|0|0|0|0|187|0|0|0|0|0|207|0|0|0|0|0|0|209|0|0|0|0|0|195|0|0|0|0|0|0|198|0|0|0|0|0|222|0|0|0|0|0|0|226|0|0|0|0|0|0|255|0|0|0|0|0|312|0|0|0|0|0|0|324|0|0|0|0|0|299|0|0|0|0|0|0|327|0|0|0|0|0|334|0|0|0|0|0|0|364|0|0|0|0|0|346|0|0|0|0|0|0|246|0|0|0|0|0|286|0|0|0|0|0|0|245|0|0|0|0|0|199|0|0|0|0|0|0|202|0|0|0|0|0|0|156|0|0|0|0|0|154|0|0|0|0|0|0|106|0|0|0|0|0|73|0|0|0|0|0|0|85|0|0|0|0|0|70|0|0|0|0|0|0|60|0|0|0|0|0|39|0|0|0|0|0|0|24|0|0|0|0|0|17|0|0|0|0|0|0|11|0|0|0|0|0|4|0|0|0|0|0|0|3|0|0|0|0|0|0|1</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2020_SlpD_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">-2.208918705604761,53.11649565903722,108.4608392528281,1.364588266245951,0.06656143120222277,24.2825572217835,-51.16496974480418,3.540818205735323</MDI>
+      <MDI key="STATISTICS_MAXIMUM">40</MDI>
+      <MDI key="STATISTICS_MEAN">17.958333333333</MDI>
+      <MDI key="STATISTICS_MEDIAN">17.976471</MDI>
+      <MDI key="STATISTICS_MINIMUM">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">7.28810645223</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="3">
+    <Description>LF2020_Asp_CONUS</Description>
+    <UnitOfMeasure>Degrees</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>-1</HistMin>
+        <HistMax>359</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>54|31|48|24|52|25|24|46|20|37|21|27|37|30|33|11|12|27|17|39|17|29|16|16|35|13|37|21|8|20|15|25|16|13|20|15|28|10|24|10|7|23|13|23|11|15|22|8|29|4|6|24|10|20|11|24|6|16|29|13|30|7|6|18|8|21|12|7|25|14|23|21|37|15|13|32|15|36|13|24|35|12|27|14|17|28|18|33|19|39|24|14|27|15|38|20|15|32|22|34|22|15|38|12|38|27|54|21|15|50|15|33|18|18|51|16|35|17|14|37|19|27|19|36|18|15|40|22|38|11|27|42|18|49|26|19|36|13|31|9|35|18|16|37|12|30|23|16|33|14|33|16|17|33|16|30|21|26|25|13|28|23|34|19|14|30|16|26|17|17|28|16|26|12|30|9|14|32|7|35|9|13|26|14|21|22|12|27|17|26|7|22|13|17|28|13|27|14|15|25|22|33|19|13|27|18|25|21|30|30|25|22|9|43|14|16|48|22|47|25|29|35|18|55|23|49|23|31|57|28|70|16|33|62|27|52|29|28|57|26|48|33|44|28|22|47|27|63|22|26|53|26|60|27|25|25</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2020_Asp_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">-503.2141774891831,108.4608392528281,12014.76217731773,6.193477394306115,49.49831583395126,384.8801631149698,116.714008773609,-5.17970201222965</MDI>
+      <MDI key="STATISTICS_MAXIMUM">359</MDI>
+      <MDI key="STATISTICS_MEAN">191.74021464646</MDI>
+      <MDI key="STATISTICS_MEDIAN">191.000000</MDI>
+      <MDI key="STATISTICS_MINIMUM">-1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">109.61187060404</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="4">
+    <Description>LF2025_FBFM40_CONUS</Description>
+    <UnitOfMeasure>Class</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>162</HistMin>
+        <HistMax>189</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>103|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|2528|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|3609|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|96</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2025_FBFM40_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">-0.1584535170183827,1.364588266245951,6.193477394306115,12.11960329418901,3.181993574258641,13.77795317021784,-75.61996165283576,-2.154097805202756</MDI>
+      <MDI key="STATISTICS_MAXIMUM">189</MDI>
+      <MDI key="STATISTICS_MEAN">184.05934343434</MDI>
+      <MDI key="STATISTICS_MEDIAN">185.929412</MDI>
+      <MDI key="STATISTICS_MINIMUM">162</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">3.4813220612562</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="5">
+    <Description>LF2025_CC_CONUS</Description>
+    <UnitOfMeasure>Percent</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>55</HistMin>
+        <HistMax>85</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>4|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|126|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1148|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|5058</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2025_CC_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">18.86559757001809,0.06656143120222277,49.49831583395126,3.181993574258641,21.67846579448791,91.25230202578247,10.55912519034088,-2.706981017754509</MDI>
+      <MDI key="STATISTICS_MAXIMUM">85</MDI>
+      <MDI key="STATISTICS_MEAN">82.771464646464</MDI>
+      <MDI key="STATISTICS_MEDIAN">85.000000</MDI>
+      <MDI key="STATISTICS_MINIMUM">55</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">4.6560139383906</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="6">
+    <Description>LF2025_CH_CONUS</Description>
+    <UnitOfMeasure>Meters * 10</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>70</HistMin>
+        <HistMax>270</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|34|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|423|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1211|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|3230|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1437</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2025_CH_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">-235.6961325966836,24.2825572217835,384.8801631149698,13.77795317021784,91.25230202578247,1156.448303078138,268.3821362799256,-33.76493028150475</MDI>
+      <MDI key="STATISTICS_MAXIMUM">270</MDI>
+      <MDI key="STATISTICS_MEAN">225.41666666667</MDI>
+      <MDI key="STATISTICS_MEDIAN">230.000000</MDI>
+      <MDI key="STATISTICS_MINIMUM">70</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">34.006592053279</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="7">
+    <Description>LF2025_CBH_CONUS</Description>
+    <UnitOfMeasure>Meters * 10</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>3</HistMin>
+        <HistMax>100</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>706|0|51|0|0|306|0|1454|0|0|10|0|0|83|0|751|0|0|8|0|0|0|0|4|0|0|4|0|0|0|0|0|0|0|0|0|0|0|0|6|0|0|2|0|18|0|0|0|0|86|0|0|51|0|0|43|0|0|0|0|2|0|0|0|0|0|0|0|0|0|31|0|0|0|0|0|1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|2719</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2025_CBH_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">-711.5289690512088,-51.16496974480418,116.714008773609,-75.61996165283576,10.55912519034088,268.3821362799256,2125.585144957857,-109.8464183069844</MDI>
+      <MDI key="STATISTICS_MAXIMUM">100</MDI>
+      <MDI key="STATISTICS_MEAN">46.995896464646</MDI>
+      <MDI key="STATISTICS_MEDIAN">8.705882</MDI>
+      <MDI key="STATISTICS_MINIMUM">3</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">46.104068637788</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="8">
+    <Description>LF2025_CBD_CONUS</Description>
+    <UnitOfMeasure>Kilograms per cubic meter * 100</UnitOfMeasure>
+    <Histograms>
+      <HistItem>
+        <HistMin>1</HistMin>
+        <HistMax>34</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>2719|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|3415|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|2|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|15|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|100|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|76|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|9</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="BandName">LF2025_CBD_CONUS</MDI>
+      <MDI key="RepresentationType">ATHEMATIC</MDI>
+      <MDI key="STATISTICS_COVARIANCES">46.33986092176718,3.540818205735323,-5.17970201222965,-2.154097805202756,-2.706981017754509,-33.76493028150475,-109.8464183069844,19.25496868846318</MDI>
+      <MDI key="STATISTICS_MAXIMUM">34</MDI>
+      <MDI key="STATISTICS_MEAN">3.9207702020202</MDI>
+      <MDI key="STATISTICS_MEDIAN">4.882353</MDI>
+      <MDI key="STATISTICS_MINIMUM">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">4.3880483917641</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>

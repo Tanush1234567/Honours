@@ -41,7 +41,7 @@ class Settings:
     solver_seed: int = 42  # Gurobi random seed influencing the optimisation search.
     solver_threads: int = 0  # Gurobi worker threads; 0 lets the solver choose automatically.
     solver_output: bool = True  # Enable Gurobi output, including console and file logging.
-    return_scoopers: bool = False  # Require scoopers at the airfield at horizon end when True.
+    return_scoopers: bool = False  # Legacy static setting; dynamic fuel policy applies to both types.
     write_model: bool = False  # Save model.lp before solving when an output directory is supplied.
 
     def validate(self):

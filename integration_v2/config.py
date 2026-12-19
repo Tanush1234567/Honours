@@ -22,9 +22,18 @@ class Settings(AircraftSettings):
     wind_from_std_deg: float = 15.0
     heading_mode: str = "fixed"  # fixed, or downwind (wind-from + 180 degrees)
     demo_spread_m_min: float = 6.0
+    fuel_endurance_minutes: float = 30.0  # Time away, including the flight home.
+
+    @property
+    def fuel_endurance_steps(self):
+        # A partial interval cannot finance a whole flight interval.
+        return math.floor(self.fuel_endurance_minutes / self.step_minutes + 1e-9)
 
     def validate(self):
         super().validate()
+        if (not math.isfinite(self.fuel_endurance_minutes)
+                or self.fuel_endurance_minutes < self.step_minutes):
+            raise ValueError("fuel_endurance_minutes must be finite and at least one simulation interval")
         for name in ("total_steps", "commit_steps"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:

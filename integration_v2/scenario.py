@@ -9,12 +9,11 @@ from .settings_base import Settings as AircraftSettings
 def fleet(settings):
     return ([{"id": f"tanker_{i}", "kind": "tanker", "capacity_l": settings.tanker_capacity_l,
               "speed_m_min": settings.tanker_speed_m_min,
-              "refill_steps": settings.tanker_refill_steps, "return_required": True}
+              "refill_steps": settings.tanker_refill_steps}
              for i in range(settings.num_tankers)] +
             [{"id": f"scooper_{i}", "kind": "scooper", "capacity_l": settings.scooper_capacity_l,
               "speed_m_min": settings.scooper_speed_m_min,
-              "refill_steps": settings.scooper_refill_steps,
-              "return_required": settings.return_scoopers}
+              "refill_steps": settings.scooper_refill_steps}
              for i in range(settings.num_scoopers)])
 
 
@@ -31,7 +30,8 @@ class World:
 def initial_world(grid, settings):
     return World(np.asarray(grid, dtype=np.int8).copy(), np.zeros_like(grid, dtype=np.int64),
                  {a["id"]: {"row": settings.airfield[0], "col": settings.airfield[1],
-                            "water_l": a["capacity_l"]} for a in fleet(settings)})
+                            "water_l": a["capacity_l"], "airborne_steps": 0}
+                  for a in fleet(settings)})
 
 
 @dataclass
@@ -47,9 +47,10 @@ class Scenario:
     initial_aircraft: dict
     commit_steps: int
     site_arrival_steps: dict
+    recovery_only: bool = False
 
 
-def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps):
+def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps, recovery_only=False):
     # The controller validates the full dynamic configuration once. A final
     # shortened window can legitimately be shorter than a refill duration.
     AircraftSettings.validate(settings)
@@ -90,12 +91,24 @@ def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps):
     occupied = set()
     for a in ac:
         p = world.aircraft[a["id"]]
-        if any(isinstance(p[k], bool) or not isinstance(p[k], int) for k in ("row", "col", "water_l")):
+        if any(isinstance(p.get(k), bool) or not isinstance(p.get(k), int)
+               for k in ("row", "col", "water_l", "airborne_steps")):
             raise ValueError("Carried aircraft coordinates and loads must be integers")
         cell = p["row"], p["col"]
         if not (0 <= cell[0] < grid.shape[0] and 0 <= cell[1] < grid.shape[1]
                 and 0 <= p["water_l"] <= a["capacity_l"]):
             raise ValueError("Invalid carried aircraft position/load")
+        if not 0 <= p["airborne_steps"] <= settings.fuel_endurance_steps:
+            raise ValueError("Carried aircraft fuel endurance exceeded")
+        if cell == settings.airfield and p["airborne_steps"] != 0:
+            raise ValueError("Aircraft at the airfield must have a reset fuel clock")
+        if cell != settings.airfield and p["airborne_steps"] == 0:
+            raise ValueError("Aircraft away from the airfield must carry its fuel clock")
+        home_m = (abs(cell[0] - settings.airfield[0]) * georef["cell_size_y"]
+                  + abs(cell[1] - settings.airfield[1]) * georef["cell_size_x"])
+        reserve_steps = settings.fuel_endurance_steps - p["airborne_steps"]
+        if home_m > reserve_steps * a["speed_m_min"] * settings.step_minutes + 1e-6:
+            raise ValueError("Carried aircraft has insufficient fuel to reach the airfield")
         if cell != settings.airfield and cell in occupied:
             raise ValueError("Carried aircraft share a non-depot cell")
         occupied.add(cell)
@@ -110,4 +123,4 @@ def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps):
         raise ValueError("A drop has no credited water; check geometry and volume")
     return Scenario(grid.copy(), dict(georef), settings, cells, footprints, demand, releases,
                     world.delivered_l.copy(), {k: dict(v) for k, v in world.aircraft.items()},
-                    commit_steps, {cell: releases.get(cell, math.inf) for cell in sites})
+                    commit_steps, {cell: releases.get(cell, math.inf) for cell in sites}, recovery_only)

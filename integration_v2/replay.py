@@ -20,17 +20,43 @@ def replay_and_validate(scenario, result):
             raise ValueError("A route must contain every state boundary")
         for p in route:
             r, c, q = p["row"], p["col"], p["water_l"]
-            if any(not isinstance(v, int) for v in (r, c, q)):
+            if any(isinstance(v, bool) or not isinstance(v, int)
+                   for v in (r, c, q, p.get("airborne_steps"))):
                 raise ValueError("Route coordinates and loads must be integers")
             if not (0 <= r < s.grid.shape[0] and 0 <= c < s.grid.shape[1]):
                 raise ValueError("Route leaves the grid")
             if not 0 <= q <= aircraft["capacity_l"]:
                 raise ValueError("Water load outside capacity")
         initial = s.initial_aircraft[name]
-        if any(route[0][k] != initial[k] for k in ("row", "col", "water_l")):
+        if any(route[0][k] != initial[k] for k in ("row", "col", "water_l", "airborne_steps")):
             raise ValueError("Invalid initial aircraft state")
-        if aircraft["return_required"] and (route[-1]["row"], route[-1]["col"]) != cfg.airfield:
-            raise ValueError("Aircraft did not return to the airfield")
+        home_m = (abs(initial["row"] - cfg.airfield[0]) * s.georef["cell_size_y"]
+                  + abs(initial["col"] - cfg.airfield[1]) * s.georef["cell_size_x"])
+        recovery_steps = math.ceil(home_m / (aircraft["speed_m_min"] * cfg.step_minutes) - 1e-9)
+        for t, p in enumerate(route):
+            at_base = (p["row"], p["col"]) == cfg.airfield
+            used = p["airborne_steps"]
+            if not 0 <= used <= cfg.fuel_endurance_steps:
+                raise ValueError("Aircraft fuel endurance exceeded")
+            if t:
+                previous = route[t - 1]["airborne_steps"]
+                if previous + 1 > cfg.fuel_endurance_steps:
+                    raise ValueError("Aircraft ran out of fuel before landing")
+                expected = 0 if at_base else previous + 1
+                if used != expected:
+                    raise ValueError("Invalid fuel clock update or reset away from the airfield")
+            remaining = cfg.fuel_endurance_minutes - used * cfg.step_minutes
+            if not math.isclose(p.get("fuel_remaining_minutes", remaining), remaining, abs_tol=1e-6):
+                raise ValueError("Reported fuel does not match the carried fuel clock")
+            distance_home = (abs(p["row"] - cfg.airfield[0]) * s.georef["cell_size_y"]
+                             + abs(p["col"] - cfg.airfield[1]) * s.georef["cell_size_x"])
+            if distance_home > ((cfg.fuel_endurance_steps - used) * aircraft["speed_m_min"]
+                                * cfg.step_minutes + 1e-6):
+                raise ValueError("Aircraft has insufficient fuel reserve to return")
+            if at_base and t >= s.site_arrival_steps[cfg.airfield]:
+                raise ValueError("Aircraft visits a forecast-burning airfield")
+            if s.recovery_only and t >= recovery_steps and not at_base:
+                raise ValueError("Aircraft did not return promptly after extinction")
         for p, q in zip(route, route[1:]):
             d = (abs(p["row"] - q["row"]) * s.georef["cell_size_y"] +
                  abs(p["col"] - q["col"]) * s.georef["cell_size_x"])

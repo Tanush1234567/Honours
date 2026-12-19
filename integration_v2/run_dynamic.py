@@ -63,6 +63,8 @@ def main(argv=None):
     p.add_argument("--commit", type=int, help="Executed intervals before reforecast; default 3 (demo 2)")
     p.add_argument("--total-steps", type=int, help="Simulation limit; default 60 (demo 8)")
     p.add_argument("--step-minutes", type=float, default=DEFAULTS.step_minutes)
+    p.add_argument("--fuel-endurance-minutes", type=float, default=DEFAULTS.fuel_endurance_minutes,
+                   help="Both aircraft types: minutes away between airfield fuel resets; default 30")
     p.add_argument("--tankers", type=int, help="Default 2 (demo 1)")
     p.add_argument("--scoopers", type=int, help="Default 1 (demo 0)")
     p.add_argument("--airfield", type=int, nargs=2, metavar=("ROW", "COL"))
@@ -96,7 +98,8 @@ def main(argv=None):
                       num_scoopers=args.scoopers if args.scoopers is not None else (0 if small else DEFAULTS.num_scoopers),
                       airfield=tuple(args.airfield) if args.airfield else DEFAULTS.airfield,
                       water_cells=tuple(map(tuple, args.water_cell)) if args.water_cell else (((0, 4), (4, 0)) if small else DEFAULTS.water_cells),
-                      step_minutes=args.step_minutes, time_limit_s=args.time_limit, solver_output=not args.quiet,
+                      step_minutes=args.step_minutes, fuel_endurance_minutes=args.fuel_endurance_minutes,
+                      time_limit_s=args.time_limit, solver_output=not args.quiet,
                       solver_seed=args.seed, wind_seed=args.seed, drop_heading_deg=args.heading,
                       heading_mode=args.heading_mode, wind_speed_mean_kph=args.wind_speed,
                       wind_speed_std_kph=args.wind_speed_std, wind_from_mean_deg=args.wind_from,

@@ -70,8 +70,10 @@ def test_carry_position_load_and_partial_water_across_windows():
     result, replay = solve(scenario, lambda b: b.model.addConstr(b.drop[0, 0, 1] == 1))
     assert replay["states"][2][2, 2] == 1
     carried = World(replay["states"][2], replay["delivered_history"][2],
-                    {"tanker_0": {k: result["routes"]["tanker_0"][2][k] for k in ("row", "col", "water_l")}}, 2)
-    assert carried.aircraft["tanker_0"] == {"row": 2, "col": 2, "water_l": 5000}
+                    {"tanker_0": {k: result["routes"]["tanker_0"][2][k]
+                                  for k in ("row", "col", "water_l", "airborne_steps")}}, 2)
+    assert carried.aircraft["tanker_0"] == {"row": 2, "col": 2, "water_l": 5000,
+                                          "airborne_steps": 2}
     next_s = prepare_scenario(carried, ref, cfg, snapshot(carried), 2)
     result2, replay2 = solve(next_s, lambda b: b.model.addConstr(b.drop[0, 0, 0] == 1))
     assert result2["routes"]["tanker_0"][0]["water_l"] == 5000

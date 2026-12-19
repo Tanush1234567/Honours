@@ -112,6 +112,25 @@ inspection of the copied static geometry even though its fuel bands are missing.
 Use `--help` for all flags. A normal run requires a valid Gurobi licence; the
 full research grid needs a licence permitting large models.
 
+## Aircraft water and fuel
+
+Tankers refill water at `--airfield`; scoopers refill water at `--water-cell`.
+Neither type has to return at the end of each active planning horizon. Both
+instead have 30 minutes of fuel endurance away from the airfield, configurable
+with `--fuel-endurance-minutes 30`. This clock carries across planning windows,
+includes waiting/drops/scooping away from base, and always reserves enough fuel
+to fly home. Airfield arrival resets fuel immediately; water refill remains a
+separate timed action. This is a simple time-based fuel approximation.
+
+After extinction, both types return promptly to the airfield, subject to the
+simulation limit. With three-minute prefixes, ten executed cycles are 30
+minutes; with the growing-fire example's two-minute prefixes, they are 20
+minutes. Fuel is measured in simulation time rather than cycle count.
+
+```powershell
+integration_v2/.venv/Scripts/python.exe integration_v2/inputs/growing_fire/run_scenario.py --fuel-endurance-minutes 30
+```
+
 ## Outputs
 
 Each run creates a unique directory under `integration_v2/outputs/`.
@@ -128,7 +147,7 @@ Each run creates a unique directory under `integration_v2/outputs/`.
 | `window_NNN/window.png` | Before, executed prefix, and remaining forecast; these are explicitly distinguished. |
 | `progress.json` | Latest completed window for monitoring. |
 | `result.json`, `execution.npz` | Executed trajectory, actions, statistics and fire history. |
-| `summary.png`, `simulation.gif` | Executed fire counts, loads and animation. |
+| `summary.png`, `simulation.gif` | Executed fire counts, water loads, remaining fuel endurance and fire animation. |
 | `error.json` | Actionable diagnostic if a prerequisite or runtime check fails. |
 
 Open `fireline.gpkg` in QGIS to inspect the updated fireline. In native mode this
