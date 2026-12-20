@@ -48,9 +48,20 @@ class Scenario:
     commit_steps: int
     site_arrival_steps: dict
     recovery_only: bool = False
+    # Native perimeter overrides. Interior cells retain their cached full-cell values.
+    partial_demands: dict | None = None
+    partial_credits: dict | None = None
+
+    def demand_at(self, cell, t):
+        return (self.partial_demands or {}).get((cell, t), self.demand_l)
+
+    def credits_at(self, origin, t):
+        base = self.footprints[origin]
+        overrides = (self.partial_credits or {}).get((origin, t))
+        return {**base, **overrides} if overrides else base
 
 
-def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps, recovery_only=False):
+def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps, recovery_only=False, perimeters=None):
     # The controller validates the full dynamic configuration once. A final
     # shortened window can legitimately be shorter than a refill duration.
     AircraftSettings.validate(settings)
@@ -70,12 +81,18 @@ def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps, rec
     for name in ("cell_size_x", "cell_size_y"):
         if not math.isfinite(georef[name]) or georef[name] <= 0:
             raise ValueError(f"Invalid {name}")
-    demand = math.ceil(settings.water_demand_l_m2 * georef["cell_size_x"] * georef["cell_size_y"])
+    full_cell_litres = settings.water_demand_l_m2 * georef["cell_size_x"] * georef["cell_size_y"]
+    demand = math.ceil(full_cell_litres)
     if np.any((grid == 0) & (world.delivered_l != 0)):
         raise ValueError("This model credits water to burning cells only; no pre-wetting")
     if np.any((grid == 1) & (world.delivered_l >= demand)):
         raise ValueError("A burning cell already meets the suppression threshold")
-    if np.any((grid == 2) & (world.delivered_l < demand)):
+    # The exact historical perimeter may have been removed at extinguishment.
+    # Its eligible area was at least the ignition cutoff, to the GIS tolerance.
+    minimum_litres = demand
+    if settings.demand_mode == "fractional":
+        minimum_litres = max(1, math.ceil(full_cell_litres * (settings.ignition_area_fraction - 1e-12)))
+    if np.any((grid == 2) & (world.delivered_l < minimum_litres)):
         raise ValueError("Extinguished cells must have received their required water")
     sites = (((settings.airfield,) if settings.num_tankers + settings.num_scoopers else ())
              + (settings.water_cells if settings.num_scoopers else ()))
@@ -121,6 +138,11 @@ def prepare_scenario(world, georef, settings, arrival_minutes, commit_steps, rec
     footprints = {cell: compute_drop_footprint(*cell, georef, settings) for cell in cells}
     if any(not fp for fp in footprints.values()):
         raise ValueError("A drop has no credited water; check geometry and volume")
-    return Scenario(grid.copy(), dict(georef), settings, cells, footprints, demand, releases,
+    scenario = Scenario(grid.copy(), dict(georef), settings, cells, footprints, demand, releases,
                     world.delivered_l.copy(), {k: dict(v) for k, v in world.aircraft.items()},
                     commit_steps, {cell: releases.get(cell, math.inf) for cell in sites}, recovery_only)
+
+    if settings.demand_mode == "fractional" and perimeters:
+        from .fractional import apply_perimeter_areas
+        apply_perimeter_areas(scenario, perimeters)
+    return scenario

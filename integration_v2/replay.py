@@ -122,11 +122,13 @@ def replay_and_validate(scenario, result):
             if release == t and state[cell] == 0:
                 state[cell] = 1
         for cell in fire_events[t]:
-            for target, litres in s.footprints[cell].items():
+            for target, litres in s.credits_at(cell, t).items():
                 # No pre-wetting: water landing before ignition is not stored.
                 if state[target] != 0:
                     delivered[target] += litres
-        state[(state == 1) & (delivered >= s.demand_l)] = 2
+        for cell in s.burning:
+            if state[cell] == 1 and delivered[cell] >= s.demand_at(cell, t):
+                state[cell] = 2
         states.append(state)
         delivered_history.append(delivered.copy())
     for action in actions:

@@ -34,10 +34,11 @@ def _integrated_fraction(clipped, heading, width, ramp, plateau):
     that truncation. This is density, never a probability evaluated at a point.
     """
     theta = math.radians(heading)
-    points = [(x * math.sin(theta) + y * math.cos(theta),
-               x * math.cos(theta) - y * math.sin(theta))
-              for x, y in list(clipped.exterior.coords)[:-1]]
-    edges = list(zip(points, points[1:] + points[:1]))
+    rings = [[(x * math.sin(theta) + y * math.cos(theta),
+               x * math.cos(theta) - y * math.sin(theta)) for x, y in list(ring.coords)[:-1]]
+             for ring in (clipped.exterior, *clipped.interiors)]
+    points = [point for ring in rings for point in ring]
+    edges = [edge for ring in rings for edge in zip(ring, ring[1:] + ring[:1])]
     lo, hi = min(p[0] for p in points), max(p[0] for p in points)
     breaks = sorted(set([lo, hi] + [p[0] for p in points] +
                         [x for x in (-plateau / 2, plateau / 2) if lo < x < hi]))
@@ -54,7 +55,9 @@ def _integrated_fraction(clipped, heading, width, ramp, plateau):
         if len(crossings) < 2:
             return 0.0
         sigma = lam / 6
-        return lam * (ndtr(max(crossings) / sigma) - ndtr(min(crossings) / sigma))
+        crossings.sort()
+        return lam * sum(ndtr(high / sigma) - ndtr(low / sigma)
+                         for low, high in zip(crossings[::2], crossings[1::2]))
 
     mass = sum(quad(integrand, a, b, epsabs=1e-9, epsrel=1e-9)[0]
                for a, b in zip(breaks, breaks[1:]) if b - a > 1e-12)

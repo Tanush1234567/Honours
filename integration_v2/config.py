@@ -21,6 +21,7 @@ class Settings(AircraftSettings):
     wind_from_mean_deg: float = 225.0
     wind_from_std_deg: float = 15.0
     heading_mode: str = "fixed"  # fixed, or downwind (wind-from + 180 degrees)
+    demand_mode: str = "fractional"  # Native perimeter area or historical full cell.
     demo_spread_m_min: float = 6.0
     fuel_endurance_minutes: float = 30.0  # Time away, including the flight home.
 
@@ -31,6 +32,8 @@ class Settings(AircraftSettings):
 
     def validate(self):
         super().validate()
+        if self.demand_mode not in ("fractional", "full-cell"):
+            raise ValueError("Unknown demand mode")
         if (not math.isfinite(self.fuel_endurance_minutes)
                 or self.fuel_endurance_minutes < self.step_minutes):
             raise ValueError("fuel_endurance_minutes must be finite and at least one simulation interval")

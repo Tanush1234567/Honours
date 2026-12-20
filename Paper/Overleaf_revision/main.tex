@@ -1,0 +1,24 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,natbib}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\title{Aerial Firefighting Vehicle Routing under Coupled Fire Simulation}
+\author{T. Gupta}
+\date{}
+\begin{document}
+\maketitle
+\pagenumbering{roman}
+\begin{abstract}
+An aircraft schedule for wildfire suppression must account for the growth that occurs while aircraft travel, deliver water and return to a source. This work couples a mixed-integer routing model to FARSITE through a shared geographic grid and a rolling simulation clock. Numerical integration of a water-drop footprint determines the volume credited to each eligible cell. Independent replay checks aircraft movements, water and fuel balances, and the resulting suppression events. In a geographic experiment with two tankers, three scoopers and 500 initially burning cells, 22 planning windows produced 66 minutes of verified execution. Seventeen additional cells ignited and 87 were extinguished. The fleet completed 52 drops, leaving 430 burning cells. Each window yielded a feasible schedule, but the primary optimisation reached its time limit in all 22 cases. A subsequent extension scales water demand and deposition credit by the active portion of each cell. The experiments distinguish verification of the software coupling from the physical calibration needed to interpret an operational suppression outcome.
+\end{abstract}
+\tableofcontents
+\clearpage\pagenumbering{arabic}
+\input{01_introduction}
+\input{02_literature_review}
+\input{03_methodology}
+\input{04_static_validation}
+\input{05_coupling}
+\input{06_dynamic_results}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

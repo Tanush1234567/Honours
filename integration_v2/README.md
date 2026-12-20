@@ -9,6 +9,15 @@ The controller forecasts fire growth, optimises routes and drops, executes only
 the first part of the plan, carries actual aircraft positions and water forward,
 exports the updated fireline and suppression barriers, and repeats.
 
+Native runs use `--demand-mode fractional` by default. Once a cell reaches the
+ignition cutoff, its required litres scale with the area inside the forecast
+perimeter at drop completion. Water credit uses the portion of the drop landing
+inside that same area. Use `--demand-mode full-cell` for the historical rule used
+in the 66-minute Test 1 experiment. The graph backend supplies whole cells.
+The Test 1 launcher accepts both settings. From the project root run
+`& '.\integration_v2\inputs\Test 1\run_500_90min.ps1'` for fractional demand or
+append `--demand-mode full-cell` for the earlier rule.
+
 ## Run from the Honours folder
 
 An isolated environment has been created at `integration_v2/.venv`. To recreate it:

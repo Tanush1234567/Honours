@@ -75,7 +75,8 @@ def run_rolling(world, georef, settings, engine, output, make_plots=True):
             arrival = np.full(world.grid.shape, np.inf)
         save_arrival(arrival, directory / "forecast_arrival.tif", georef)
         scenario = prepare_scenario(world, georef, cfg, arrival, commit,
-                                    recovery_only=not _has_fire(world))
+                                    recovery_only=not _has_fire(world),
+                                    perimeters=getattr(engine, "perimeters", None) if _has_fire(world) else None)
         record = {"index": index, "start_step": start, "horizon_steps": W, "commit_steps": commit,
                   "backend": engine.name, "wind": asdict(wind), "drop_heading_deg": cfg.drop_heading_deg,
                   "initial_aircraft": scenario.initial_aircraft, "before": fire_stats(world.grid),

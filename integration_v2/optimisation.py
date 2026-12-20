@@ -154,7 +154,7 @@ def build_model(scenario):
         for u in range(t, end):
             active_services[a, u].append(flag)
         drop_at[a, t].append(flag)
-        for target, litres in s.footprints[origin].items():
+        for target, litres in s.credits_at(origin, end).items():
             if target in cell_index and s.arrival_steps[target] <= end:
                 deliveries[cell_index[target], end].append(litres * flag)
 
@@ -202,8 +202,10 @@ def build_model(scenario):
             mdl.addConstr(cum[j, t] == cum[j, t - 1] + gp.quicksum(deliveries[j, t]))
             mdl.addConstr(ext[j, t] >= ext[j, t - 1])
             # Deposits and threshold are integer litres: exact iff, no epsilon gap.
-            mdl.addGenConstrIndicator(ext[j, t], 1, cum[j, t] >= s.demand_l)
-            mdl.addGenConstrIndicator(ext[j, t], 0, cum[j, t] <= s.demand_l - 1)
+            demand = s.demand_at(s.burning[j], t)
+            # Once extinguished, later forecast growth cannot increase a past obligation.
+            mdl.addConstr(cum[j, t] >= demand * (ext[j, t] - ext[j, t - 1]))
+            mdl.addGenConstrIndicator(ext[j, t], 0, cum[j, t] <= demand - 1)
 
     burn = gp.quicksum(1 - ext[j, t] for j in J for t in range(1, W + 1)
                        if s.arrival_steps[s.burning[j]] <= t)

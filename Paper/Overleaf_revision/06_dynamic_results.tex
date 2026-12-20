@@ -1,0 +1,56 @@
+\chapter{Dynamic Experiments and Results}
+\label{ch:dynamic-results}
+
+\section{Native growth and software verification}
+The first interface test checked that the DLL could be loaded and a model constructed and destroyed in a child process. A separate short-grass control tested growth directly in the raw output. Starting from 576 m$^2$, the perimeter enclosed 951, 1,412, 2,065 and 2,744 m$^2$ at elapsed minutes 1--4. Repeated runs agreed on the sampled shapes and arrival raster. A restart from the minute-2 polygon continued growing, and a missing landscape produced an explicit error. These checks exercise the installed binary independently of the grid threshold and aircraft optimiser. They do not determine the accuracy of a forecast for a historical wildfire.
+
+The dynamic regression suite included 43 tests after the endurance update. These exercised ignition times, state carry, suppression accounting, aircraft recovery, fuel deadlines, rejection of infeasible reserves and independent replay. Three further tests verified fractional demand, spatial deposition and conservation of past extinguishment, bringing the passing total to 46. The fractional tests include a half-cell case, a three-quarter cell, a full cell, a footprint with a hole and a forced drop in a small Gurobi solve. A six-minute native short-grass check with fractional demand executed three windows with optimal plans. Its initially burning cell was extinguished, but a subcell perimeter remained and the controller recorded the simulation limit. The larger experiments below were executed with whole-cell demand.
+
+\section{Growing-fire and geographic controls}
+The $12\times12$ demonstration has 30 m cells and nine initially burning short-grass cells. Six-minute plans were recomputed every two minutes, with one tanker and one scooper. Table~\ref{tab:fuel-comparison} compares two recorded 16-minute executions. Under the original rule the tanker had to finish every proposed horizon at the airfield. Its two initial drops emptied the aircraft and no water refill was committed. Under the endurance rule the tanker returned at minute 5, loaded water during minutes 6--8 and completed additional drops at minutes 10 and 12. The additional travel accompanied a reduction of 25 burning cell-minutes in this instance. Four updated windows proved both objectives optimal and four returned feasible schedules under the 20 s allowance. This paired example describes the observed schedules; it is not a replicated estimate of fleet performance.
+
+\begin{table}[htbp]\centering
+\caption{Executed outcomes on the synthetic growing-fire grid.}\label{tab:fuel-comparison}
+\begin{tabular}{lrr}\hline
+Quantity & Horizon return & Fuel endurance\\\hline
+Burning cell-minutes &249&224\\
+Cells burning at minute 16 &24&19\\
+Cells extinguished &8&12\\
+Tanker drops / water refills &2 / 0&4 / 1\\
+Scooper drops / water refills &4 / 3&4 / 3\\
+Fleet travel (m)&2,190&3,060\\\hline
+\end{tabular}\end{table}
+
+The original $82\times230$ research raster supported the static grid, but its fuel and canopy bands contained only missing values. The Test~1 replacement is a $33\times192$ grid with 6,336 populated fuel cells and 30 m resolution. Elevation ranges from 556 to 915 m, with slopes from 1 to 40 degrees. The installed DLL wrote whole-metre coordinates for the arrival grid. A separate metre-aligned copy of the input preserved every band value and the coordinate system while allowing the strict alignment check to pass. A nine-cell control with one tanker and one scooper extinguished eight of the initial cells in 12 minutes. No additional cell crossed the ignition cutoff. All six windows proved optimality under their individual forecasts.
+
+\section{Five-aircraft experiment on Test 1}
+A rectangular ignition comprising 20 rows by 25 columns covered 500 cells (45 ha). The fleet consisted of two 10,000-litre tankers and three 5,000-litre scoopers, each delivering 5,000 litres per drop. The experimental airfield was at row 28, column 70, and the single scooping point at row 28, column 116. A constant 10 km/h wind from the southwest was used with the demonstration moisture and weather settings. The controller planned six one-minute intervals and committed three at a time. Each window received a 60 s solver allowance, with up to 48 s assigned initially to primary optimisation.
+
+The requested duration was 90 minutes. Twenty-two windows completed, giving 66 executed minutes and 67 sampled grid states. The subsequent native forecast contained a self-intersecting polygon. A geometric union failed before the next aircraft plan was constructed. All numbers reported here stop at the last verified checkpoint. Replay of the saved plans reproduced the executed grid and cumulative water at each of the 22 boundaries.
+
+\begin{table}[htbp]\centering
+\caption{Executed grid counts on Test 1. New cells are cells outside the initial ignition that have entered the burning state by the indicated minute.}
+\begin{tabular}{rrrr}\hline
+Minute & Active & Extinguished & New cells\\\hline
+0 & 500 & 0 & 0 \\
+15 & 477 & 23 & 0 \\
+30 & 471 & 35 & 6 \\
+45 & 460 & 50 & 10 \\
+60 & 438 & 78 & 16 \\
+66 & 430 & 87 & 17 \\
+\hline\end{tabular}\end{table}
+At minute 66 there were 430 burning, 87 extinguished and 5,819 unburned cells. Seventeen cells outside the initial ignition had ignited, giving the balance $500+17-87=430$. Observing both transitions is significant here: a decline in the total number burning can conceal simultaneous fire propagation. The executed history accumulated 30,775 burning cell-minutes and 93,510 m of fleet Manhattan travel. Tankers and scoopers each made 26 drops. The tankers completed 12 water refills and the scoopers completed 23. Total water discharged was 260,000 litres. This quantity includes portions of drops that fell outside eligible burning cells.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/summary.png}
+\caption{Fire state, onboard water and remaining endurance during the 66 executed minutes. A scooper water refill increases load while its fuel clock continues.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=.75\textheight,keepaspectratio]{figures/flight_paths.png}
+\caption{Executed aircraft positions joined in time order on the final grid. Gold triangles mark drops and blue squares mark water refills. Repeated visits can coincide on the map. These lines describe sampled grid movement.}
+\end{figure}
+
+\section{Optimality and interpretation}
+All 22 primary passes returned feasible incumbents at their wall-clock limit. Their reported primary gaps ranged from 2.21 to 9.72\%. Both passes reached their time limit in 20 windows. In windows 006 and 010 the secondary solve proved a distance of zero optimal under the retained primary cap. This does not prove that stationarity was the best possible firefighting policy: the attainable primary improvement remained unresolved. For example, in window 000 the incumbent was 2,971 forecast burning cell-steps against a lower bound of 2,801, a gap of 5.72\%. These quantities refer to the six-step plan. The executed burden uses only the first three steps. The per-window evidence is recorded in \texttt{plan.json} and the separate table \texttt{window\_optimality.csv}.
+
+The results demonstrate repeated forecast updates, suppression feedback, water replenishment and fuel-limited routing over a geographic landscape. The absence of a matched no-suppression run limits attribution of a change in spread to any particular drop. Further checks should compare the restarted perimeter against an uninterrupted spread-only control, vary commitment length while holding weather fixed, and compare both suppression rules from the same initial state. The native geometry failure also limits the duration for which this case has been demonstrated. Operational interpretation would require measured weather, calibrated water demand and observed fire boundaries. A replay-valid schedule establishes consistency with the stated movement and service constraints.

@@ -134,11 +134,20 @@ For each candidate cell and boundary, cumulative credited water is:
 ```text
 L[c,0] = actual water already delivered before this window
 L[c,t] = L[c,t-1] + eligible deposits completing at boundary t
-E[c,t] = 1 if and only if L[c,t] >= cell water demand
+E[c,t] = E[c,t-1] OR (cell is eligible AND L[c,t] >= demand[c,t])
 burning[c,t] = 1{t >= a[c]} * (1 - E[c,t])
 ```
 
-These use integer litres and the same exact threshold implications as v3. A drop
+These use integer litres. With native fractional demand, the requirement is
+`ceil(mu * covered square metres)` at the completion boundary. At 1 L/m² a
+half-covered 30 m cell requires 450 L, a three-quarter cell 675 L and a full
+cell 900 L. Fuel intensity is not an input to this rule. The covered area
+accumulates across forecast samples until a cell is extinguished. Credit comes
+from integrating the drop over the covered part of the cell, so equal covered
+areas can receive different volumes depending on their position under the
+drop. The historical `--demand-mode full-cell` applies both requirement and
+deposition to the whole eligible cell. The graph backend has whole-cell data.
+A drop
 cannot start before its origin ignites or after that origin is extinguished.
 A drop consumes water at its start and credits its footprint at completion.
 Only cells burning by completion receive cumulative suppression credit. Water
@@ -221,8 +230,8 @@ limit interpretation of long-duration runs with changing observations. Observed 
 moisture calibration and a fully stateful simulator restart are future research
 extensions, not implied by this implementation.
 
-The cumulative-water demand remains the static demonstration assumption of
-1 L/m². It is not an empirical suppression law. Drop geometry, stationary service
+The assumed demand density remains 1 L/m². Its physical calibration remains
+open. Drop geometry, stationary service
 manoeuvres, Manhattan travel, sampled collision avoidance and placeholder service
 sites retain the baseline's limits.
 

@@ -78,6 +78,8 @@ def main(argv=None):
     p.add_argument("--heading", type=float, default=DEFAULTS.drop_heading_deg)
     p.add_argument("--heading-mode", choices=("fixed", "downwind"), default="fixed")
     p.add_argument("--demo-spread", type=float, default=DEFAULTS.demo_spread_m_min, help="Demo spread m/min")
+    p.add_argument("--demand-mode", choices=("fractional", "full-cell"), default=DEFAULTS.demand_mode,
+                   help="Native suppression area and deposition credit; graph demos use whole cells")
     p.add_argument("--water-demand", type=float, default=DEFAULTS.water_demand_l_m2, help="Demonstration suppression threshold L/m2")
     p.add_argument("--quiet", action="store_true")
     p.add_argument("--no-plots", action="store_true")
@@ -104,7 +106,7 @@ def main(argv=None):
                       heading_mode=args.heading_mode, wind_speed_mean_kph=args.wind_speed,
                       wind_speed_std_kph=args.wind_speed_std, wind_from_mean_deg=args.wind_from,
                       wind_from_std_deg=args.wind_dir_std, demo_spread_m_min=args.demo_spread,
-                      water_demand_l_m2=args.water_demand, write_model=args.write_model)
+                      demand_mode=args.demand_mode, water_demand_l_m2=args.water_demand, write_model=args.write_model)
         cfg.validate()
         if small:
             world, georef = demo_world(cfg)

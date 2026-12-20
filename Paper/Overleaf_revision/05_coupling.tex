@@ -1,0 +1,43 @@
+\chapter{Coupled Fire Spread and Aircraft Optimisation}
+\label{ch:coupling}
+
+\section{A common clock for forecasting and execution}
+At simulation boundary $n$, let $P_n$ denote the active fire polygon and let $S_n$ contain the grid state, litres previously delivered to each burning cell, and the position, water load and fuel clock of each aircraft. Python supplies FARSITE with $P_n$, the landscape, weather and the polygons of previously extinguished cells. For each boundary $t=1,\ldots,W$ of the planning window, the returned perimeter defines a forecast polygon $P_{n,t}$. An unburned cell $c$ of area $A_c$ becomes eligible at the first sampled boundary satisfying
+\[
+ a_c=\min\{t:\ |c\cap P_{n,t}|/A_c\geq 0.5\}.
+\]
+Initially burning cells have $a_c=0$. Cells outside the forecast retain their unburned state. Permanently extinguished cells remain excluded.
+
+Gurobi receives these arrival times and the current state $S_n$. It schedules $W$ intervals, of which only the first $K$ are executed. Independent replay applies forecast ignitions and completed drops at each boundary, records the resulting fire and aircraft states, and checks that the plan reproduces its reported objectives. At $n+K$ the controller subtracts the extinguished cell polygons from $P_{n,K}$, exports the remaining ignition and starts the next forecast. Carrying this continuous polygon preserves growth smaller than a grid cell. A small perimeter can survive even when no cell currently reaches the coverage cutoff.
+
+\section{FARSITE interface and geographic checks}
+The landscape must have a projected coordinate system in metres, a north-up grid and populated fuel-model cells overlapping the ignition. A compatible multiband landscape is exported to LCP. Python stages the LCP, ignition, weather and available barriers for each call. A child process loads the installed Windows x64 FARSITE library, initialises its GDAL drivers and calls the exported CFarsite interface. This isolates the native geospatial libraries from those used by Python. For the installed build, ignition setup precedes the loading of weather and model inputs. Reversing this order can leave a stationary fire despite a successful native return code.
+
+The adapter checks the process outcome, raster alignment and timed perimeter output. Native elapsed minutes are added to the beginning of the controller window because the native calendar attributes can restart with each invocation. The generated weather stream includes three days of conditioning and a trailing day. Short native runs on the installed build sometimes produced a stationary perimeter. A minimum 60-minute native forecast produced growth in the control experiment. Only the requested samples enter each optimisation window. The controller charges elapsed time for the committed intervals. Restarting from a perimeter retains the shape but can change fuel conditioning and acceleration relative to an uninterrupted native simulation.
+
+\section{Aircraft endurance, water and the objective}
+Both aircraft types may finish an active forecast window away from base. Let $h_{a,t}$ count intervals since the last airfield visit. Away from the airfield $h_{a,t+1}=h_{a,t}+1$, including during drops and scooping. On arrival at base the fuel clock resets. For endurance $E$ and interval length $\Delta$, the maximum number of complete intervals is $M=\lfloor E/\Delta\rfloor$. The incoming flight must fit within this budget. The model imposes the following direct-return reserve at every boundary:
+\[
+ d_1(p_{a,t},p_0)\leq v_a\Delta(M-h_{a,t}),
+\]
+where $d_1$ is the grid Manhattan distance in metres. The default is $E=30$ min. Resetting fuel on arrival represents instantaneous refuelling. Water has a separate balance: tankers refill at the airfield and scoopers at a specified source. A scooper can therefore leave its source full of water with only a few minutes of endurance remaining. Drops and water services must finish on one side of a commitment boundary. Both types recover to base after extinction, subject to the total time limit.
+
+For a fixed forecast, the first pass minimises the number of burning cell samples summed over the planning boundaries. It counts each cell from its ignition boundary until extinguishment. The second pass minimises fleet Manhattan distance subject to the best primary value found. An optimal secondary result following a time-limited primary solve certifies distance only under that incumbent cap. Bounds belong to individual forecasts. Summing bounds over overlapping windows cannot certify the optimality of the executed mission.
+
+\section{Extension to fractional suppression demand}
+The historical experiments used $D_c=\lceil\mu A_c\rceil$ litres for every eligible burning cell. The new native mode retains the 50\% ignition cutoff and uses the forecast area at the completion boundary. Within a window the forecast coverage before new suppression is accumulated over successive sampled polygons, consistently with the assumption of no natural burnout. If $P_t$ is this active forecast and $f_{c,t}=|P_t\cap c|/A_c$, the requirement for an eligible cell is
+\[
+ D_{c,t}=\lceil\mu A_c f_{c,t}\rceil .
+\]
+For a 30 m cell at $\mu=1$ litre/m$^2$, half coverage requires 450 litres, three-quarter coverage 675 litres, and complete coverage 900 litres. The threshold applies to cumulative water credited to the cell. A single aircraft can discharge considerably more water than is credited to its target.
+
+Let $\rho_o(x)$ denote the normalised deposition density of a drop centred at origin $o$, with support $H_o$ and volume $V$. The eligible contribution at completion is
+\[
+ b_{oct}=\left\lfloor V\int_{H_o\cap c\cap P_t}\rho_o(x)\,{\rm d}x\right\rfloor .
+\]
+Polygon clipping excludes parts of the footprint outside the active area, including holes. The implementation reuses the full-cell stencil for interior cells and evaluates clipped coefficients on the perimeter. Credited litres accumulate across windows. Crossing the current threshold extinguishes the cell. Later forecast growth cannot undo that transition. The barrier still covers the whole extinguished cell. This is a cell-level threshold model with area-dependent demand, rather than a continuous model of wetting or evaporation. The objective still counts burning cells. Graph demonstrations supply whole-cell states; the historical full-cell native calculation remains selectable.
+
+\section{Implementation and recorded outputs}
+The entry point \texttt{run\_dynamic.py} loads the GIS inputs and settings. Simulation time advances in \texttt{orchestrator.py}. The controller requests forecasts from \texttt{fire\_engine.py}, which invokes the native library through \texttt{native\_worker.py}. The module \texttt{fire\_io.py} converts the returned perimeters. Candidate cells and aircraft states are assembled in \texttt{scenario.py}. The water calculations in \texttt{drop\_pattern.py} and \texttt{fractional.py} supply the deposition coefficients. Before execution, \texttt{replay.py} checks the schedule produced by \texttt{optimisation.py}.
+
+Each window retains the native inputs, output perimeters, mapped arrival raster, proposed plan and solver log. Its executed record contains completed actions and the carried aircraft state. The checkpoint stores the grid and cumulative water. GeoTIFFs and GeoPackages retain projected geometry. The run summary counts committed actions once even when successive plans contain overlapping future actions.

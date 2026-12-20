@@ -160,6 +160,7 @@ def read_perimeter_forecast(path, world, georef, settings):
     initial = world.fire_geometry if world.fire_geometry is not None else unary_union(mask_polygons(world.grid == 1, georef))
     perimeters, arrival = {}, np.full(world.grid.shape, np.inf)
     arrival[world.grid == 1] = 0
+    previous = initial
     for t in range(1, settings.horizon_steps + 1):
         mask = np.isclose(times, t*settings.step_minutes, rtol=0, atol=1e-6)
         if not mask.any():
@@ -177,7 +178,9 @@ def read_perimeter_forecast(path, world, georef, settings):
                 polygons.extend(polygonize(geom.geoms))
             else:
                 raise ValueError("Native perimeter must contain polygons or closed fireline rings")
-        geometry = unary_union([initial, *polygons]).intersection(extent).difference(barriers)
+        seed = previous if settings.demand_mode == "fractional" else initial
+        geometry = unary_union([seed, *polygons]).intersection(extent).difference(barriers)
+        previous = geometry
         if not geometry.is_valid:
             raise ValueError("Native FARSITE perimeter is invalid")
         perimeters[t] = geometry
